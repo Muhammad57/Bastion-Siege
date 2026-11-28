@@ -14,3 +14,7 @@ bool Button::contains(sf::Vector2f point) const {
 void Button::draw(sf::RenderWindow& window, const Assets& assets, bool enabled) const {
     drawButton(window, assets, bounds, label, enabled);
 }
+
+const sf::FloatRect& Button::getBounds() const {
+    return bounds;
+}

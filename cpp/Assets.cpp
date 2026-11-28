@@ -1,26 +1,39 @@
 // Responsibility owner: Wasay Ali (assignment, not authorship).
 #include "Assets.hpp"
-#include <cstdlib>
 #include <fstream>
 #include <iostream>
 
-Assets::Assets() : loaded(false) {
-    // Used installed Windows fonts.
-    const char* root = std::getenv("WINDIR");
-    std::string directory = "C:/Windows";
-    if (root != nullptr) {
-        directory = root;
-    }
-    const char* names[] = {"georgia.ttf", "arial.ttf", "segoeui.ttf"};
-    for (int i = 0; i < 3 && !loaded; i++) {
-        std::string path = directory + "/Fonts/" + names[i];
-        std::ifstream file(path, std::ios::binary);
-        if (file) {
-            loaded = font.openFromFile(path);
+Assets::Assets() : fontsLoaded(false), loaded(true) {
+    const char* files[ART_COUNT] = {
+        "green-valley.png", "stone-pass.png", "archer.png", "goblin.png", "orc.png",
+        "coin.png", "heart.png", "wave.png", "play.png", "speed.png", "pause.png",
+        "home.png", "help.png", "panel.png", "button.png", "shop-archer.png",
+        "shop-cannon.png", "shop-frost.png", "upgrade.png", "sell.png", "exit.png", "archer-arrow.png",
+        "cannon-tower.png", "frost-tower.png", "cannonball.png", "frost-bolt.png",
+        "cannon-impact.png", "frost-impact.png",
+        "shadow-runner.png", "shield-bearer.png", "summoner.png", "repair.png",
+        "orc-warlord.png", "shadow-commander.png"
+    };
+    for (int i = 0; i < ART_COUNT; ++i) {
+        if (!textures[i].loadFromFile(std::string("assets/") + files[i])) {
+            std::cerr << "Missing approved image: " << files[i] << '\n';
+            loaded = false;
+        } else {
+            textures[i].setSmooth(true);
         }
     }
-    if (!loaded) {
-        std::cerr << "No supported Windows font found. Install Georgia, Arial or Segoe UI.\n";
+    const char* headingFile = "assets/fonts/Cinzel_Decorative/CinzelDecorative-Regular.ttf";
+    const char* bodyFile = "assets/fonts/Almendra/Almendra-Regular.ttf";
+    const bool headingReady = std::ifstream(headingFile) &&
+        headings.openFromFile(headingFile) && headings.getInfo().family == "Cinzel Decorative";
+    const bool bodyReady = std::ifstream(bodyFile) &&
+        body.openFromFile(bodyFile) && body.getInfo().family == "Almendra";
+    fontsLoaded = headingReady && bodyReady;
+    if (!headingReady) {
+        std::cerr << "Expected Cinzel Decorative at " << headingFile << '\n';
+    }
+    if (!bodyReady) {
+        std::cerr << "Expected Almendra at " << bodyFile << '\n';
     }
 }
 
@@ -28,33 +41,55 @@ bool Assets::isLoaded() const {
     return loaded;
 }
 
+bool Assets::hasApprovedFonts() const {
+    return fontsLoaded;
+}
+
 void Assets::text(sf::RenderWindow& window, const std::string& words, float x, float y,
-                  unsigned int size, sf::Color color) const {
-    if (!loaded) {
+                  unsigned int size, sf::Color color, bool heading) const {
+    if (!fontsLoaded) {
         return;
     }
-    sf::Text label(font, words, size);
+    sf::Text label(heading ? headings : body, words, size);
     label.setPosition({x, y});
     label.setFillColor(color);
     window.draw(label);
 }
 
-void Assets::backdrop(sf::RenderWindow& window) const {
-    window.clear(sf::Color(20, 17, 15));
-    for (int row = 0; row < 10; row++) {
-        for (int col = 0; col < 12; col++) {
-            sf::RectangleShape stone({118.f, 68.f});
-            stone.setPosition({col * 122.f - (row % 2) * 60.f, row * 72.f});
-            int shade = 25 + (row + col) % 3 * 3;
-            stone.setFillColor(sf::Color(shade, shade - 3, shade - 5));
-            window.draw(stone);
-        }
+void Assets::picture(sf::RenderWindow& window, ArtId id, sf::Vector2f position,
+                     sf::Vector2f size, sf::Color tint) const {
+    const sf::Texture& texture = textures[id];
+    const sf::Vector2u pixels = texture.getSize();
+    if (pixels.x == 0 || pixels.y == 0) {
+        return;
     }
-    sf::RectangleShape line({1120.f, 2.f});
-    line.setFillColor(sf::Color(140, 106, 59));
-    line.setPosition({80.f, 165.f});
-    window.draw(line);
-    line.setPosition({80.f, 650.f});
-    window.draw(line);
-    text(window, "GROUP XIII  /  BASTION SIEGE", 80, 675, 16, sf::Color(155, 139, 115));
+    sf::Sprite sprite(texture);
+    sprite.setPosition(position);
+    sprite.setScale({size.x / pixels.x, size.y / pixels.y});
+    sprite.setColor(tint);
+    window.draw(sprite);
+}
+
+void Assets::unit(sf::RenderWindow& window, ArtId id, sf::Vector2f feet, float height) const {
+    const sf::Texture& texture = textures[id];
+    const sf::Vector2u pixels = texture.getSize();
+    if (pixels.x == 0 || pixels.y == 0) {
+        return;
+    }
+    const float scale = height / pixels.y;
+    picture(window, id, {feet.x - pixels.x * scale / 2.f, feet.y - height},
+            {pixels.x * scale, height});
+}
+
+void Assets::rotatingPicture(sf::RenderWindow& window, ArtId id, sf::Vector2f center,
+                             float width, sf::Angle direction) const {
+    const sf::Texture& texture = textures[id];
+    const sf::Vector2u size = texture.getSize();
+    sf::Sprite sprite(texture);
+    const float scale = width / size.x;
+    sprite.setOrigin({size.x / 2.f, size.y / 2.f});
+    sprite.setPosition(center);
+    sprite.setScale({scale, scale});
+    sprite.setRotation(direction);
+    window.draw(sprite);
 }

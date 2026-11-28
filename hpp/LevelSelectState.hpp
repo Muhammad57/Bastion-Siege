@@ -2,12 +2,14 @@
 #ifndef LEVELSELECTSTATE_HPP
 #define LEVELSELECTSTATE_HPP
 #include "GameState.hpp"
+#include "Constants.hpp"
 #include "Button.hpp"
 
 class LevelSelectState : public GameState {
 private:
     Button* buttons[3];
     int buttonCount;
+    PlayMode mode = CAMPAIGN;
 
 public:
     explicit LevelSelectState(Game& owner);

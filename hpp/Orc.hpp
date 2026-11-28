@@ -6,6 +6,6 @@
 class Orc : public Enemy {
 public:
     explicit Orc(const Path& route);
-    void draw(sf::RenderWindow& window) const override;
+    void draw(sf::RenderWindow& window, const Assets& assets) const override;
 };
 #endif

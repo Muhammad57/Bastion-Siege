@@ -6,12 +6,10 @@
 
 class HowToPlayState : public GameState {
 private:
-    Button* buttons[4];
-    int buttonCount;
+    Button back;
 
 public:
     explicit HowToPlayState(Game& owner);
-    ~HowToPlayState() override;
     void handleEvent(const sf::Event& event) override;
     void update(float dt) override;
     void draw(sf::RenderWindow& window) override;
