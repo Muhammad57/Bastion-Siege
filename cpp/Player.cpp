@@ -4,8 +4,8 @@
 Player::Player() : gold(STARTING_GOLD), lives(STARTING_LIVES) {
 }
 
-void Player::startLevel() {
-    gold = STARTING_GOLD;
+void Player::startLevel(int startingGold) {
+    gold = startingGold;
     lives = STARTING_LIVES;
 }
 
@@ -15,6 +15,16 @@ bool Player::spendGold(int amount) {
     }
     gold -= amount;
     return true;
+}
+
+void Player::rewardGold(int amount) {
+    gold += amount;
+}
+
+void Player::loseLife() {
+    if (lives > 0) {
+        --lives;
+    }
 }
 
 int Player::getGold() const {

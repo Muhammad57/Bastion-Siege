@@ -11,17 +11,21 @@ private:
     Path path;
     BuildSpot* spots;
     int spotCount;
-    void configure();
+    bool configure();
+    bool loaded;
 
 public:
     explicit Level(int levelNumber);
     ~Level();
     Level(const Level& other);
+    // Assign map data before play. An occupied destination keeps its existing data.
     Level& operator=(const Level& other);
     const Path& getPath() const;
     int getNumber() const;
     int getSpotCount() const;
     BuildSpot& getSpot(int index);
-    void draw(sf::RenderWindow& window) const;
+    bool isLoaded() const;
+    sf::View mapView(const sf::RenderWindow& window) const;
+    void drawDebug(sf::RenderWindow& window) const;
 };
 #endif

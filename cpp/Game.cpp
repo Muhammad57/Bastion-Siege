@@ -5,8 +5,10 @@
 #include "LevelSelectState.hpp"
 #include "PlayState.hpp"
 #include "HowToPlayState.hpp"
+#include <iostream>
 
-Game::Game(): window(sf::VideoMode({WINDOW_WIDTH, WINDOW_HEIGHT}), "Bastion Siege"), currentState(nullptr), pendingState(STATE_NONE){
+Game::Game(): window(sf::VideoMode({WINDOW_WIDTH, WINDOW_HEIGHT}), "Bastion Siege", sf::Style::Titlebar | sf::Style::Close), currentState(nullptr), pendingState(STATE_NONE){
+    window.setKeyRepeatEnabled(false);
     window.setFramerateLimit(FRAME_RATE_LIMIT);
     if (!assets.isLoaded()) {
         window.close();
@@ -48,14 +50,15 @@ void Game::handleEvents() {
     while (const std::optional event = window.pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
             window.close();
-        } else if (currentState != nullptr) {
+        } else if (currentState != nullptr && pendingState == STATE_NONE) {
             currentState->handleEvent(*event);
         }
     }
 }
 
 void Game::update(float dt) {
-    if (currentState != nullptr) {
+    // Once the player asks to leave, the outgoing screen cannot advance combat.
+    if (currentState != nullptr && pendingState == STATE_NONE) {
         currentState->update(dt);
     }
 }
@@ -87,11 +90,17 @@ void Game::applyPendingState() {
         return;
     }
 
-    Level* oldLevel = nullptr;
+    Level* oldLevel = level;
     if (id == STATE_PLAY) {
-        oldLevel = level;
-        level = new Level(selectedLevel);
-        player.startLevel();
+        Level* nextLevel = new Level(selectedLevel);
+        if (!nextLevel->isLoaded()) {
+            std::cerr << "Cannot load approved map geometry.\n";
+            delete nextLevel;
+            return;
+        }
+        level = nextLevel;
+        const int gold = playMode == CAMPAIGN && selectedLevel == 2 ? 240 : STARTING_GOLD;
+        player.startLevel(gold);
     }
     GameState* newState = createState(id);
     if (newState == nullptr) {
@@ -100,7 +109,11 @@ void Game::applyPendingState() {
 
     delete currentState; // safe: we are not inside that screen's code now
     currentState = newState;
+    window.setTitle("Bastion Siege");
     // The old PlayState is gone, so its borrowed map can now be deleted.
+    if (id != STATE_PLAY) {
+        level = nullptr;
+    }
     delete oldLevel;
 }
 
@@ -136,11 +149,24 @@ Level& Game::getLevel() {
     return *level;
 }
 
-void Game::selectLevel(int number) {
-    if (number == 2) {
-        selectedLevel = 2;
-    } else {
-        selectedLevel = 1;
+bool Game::canSelectLevel(int number, PlayMode mode) const {
+    return number == 1 || (number == 2 && (stonePassUnlocked || mode != CAMPAIGN));
+}
+
+void Game::selectLevel(int number, PlayMode mode) {
+    if (canSelectLevel(number, mode)) {
+        selectedLevel = number;
+        playMode = mode;
+    }
+}
+
+PlayMode Game::getPlayMode() const {
+    return playMode;
+}
+
+void Game::completeLevel(int number) {
+    if (number == 1 && playMode == CAMPAIGN) {
+        stonePassUnlocked = true;
     }
 }
 

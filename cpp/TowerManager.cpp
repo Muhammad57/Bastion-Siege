@@ -20,6 +20,7 @@ bool TowerManager::place(TowerType type, BuildSpot& spot) {
     if (!tower) {
         return false;
     }
+    tower->recordPurchase(TowerFactory::getCost(type));
     towers[count] = tower;
     spots[count] = &spot;
     count++;
@@ -27,12 +28,41 @@ bool TowerManager::place(TowerType type, BuildSpot& spot) {
     return true;
 }
 
+bool TowerManager::remove(Tower* tower) {
+    for (int i = 0; i < count; ++i) {
+        if (towers[i] == tower) {
+            spots[i]->setTower(nullptr);
+            delete towers[i];
+            --count;
+            towers[i] = towers[count];
+            spots[i] = spots[count];
+            towers[count] = nullptr;
+            spots[count] = nullptr;
+            return true;
+        }
+    }
+    return false;
+}
+
 int TowerManager::getCount() const {
     return count;
 }
 
-void TowerManager::draw(sf::RenderWindow& window) const {
+Tower& TowerManager::getTower(int index) {
+    return *towers[index];
+}
+
+void TowerManager::draw(sf::RenderWindow& window, const Assets& assets) const {
     for (int i = 0; i < count; i++) {
-        towers[i]->draw(window);
+        const Tower& tower = *towers[i];
+        tower.draw(window, assets);
+        if (tower.getHealth() < tower.getMaxHealth()) {
+            const Vec2 position = tower.getPosition();
+            const float fill = float(tower.getHealth()) / tower.getMaxHealth();
+            sf::RectangleShape healthBar({52.f * fill, 5.f});
+            healthBar.setPosition({position.x - 26.f, position.y - 100.f});
+            healthBar.setFillColor(sf::Color(232, 132, 50));
+            window.draw(healthBar);
+        }
     }
 }

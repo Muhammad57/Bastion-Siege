@@ -5,7 +5,7 @@
 
 class Goblin : public Enemy {
 public:
-    explicit Goblin(const Path& route);
-    void draw(sf::RenderWindow& window) const override;
+    explicit Goblin(const Path& route, int goldReward = 10);
+    void draw(sf::RenderWindow& window, const Assets& assets) const override;
 };
 #endif
