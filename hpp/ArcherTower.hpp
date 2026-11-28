@@ -6,6 +6,6 @@
 class ArcherTower : public Tower {
 public:
     explicit ArcherTower(Vec2 position);
-    void draw(sf::RenderWindow& window) const override;
+    void draw(sf::RenderWindow& window, const Assets& assets) const override;
 };
 #endif

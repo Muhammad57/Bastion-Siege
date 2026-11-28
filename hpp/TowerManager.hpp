@@ -14,8 +14,10 @@ public:
     TowerManager();
     ~TowerManager();
     bool place(TowerType type, BuildSpot& spot);
+    bool remove(Tower* tower);
     int getCount() const;
-    void draw(sf::RenderWindow& window) const;
+    Tower& getTower(int index);
+    void draw(sf::RenderWindow& window, const Assets& assets) const;
     TowerManager(const TowerManager&) = delete;
     TowerManager& operator=(const TowerManager&) = delete;
 };
