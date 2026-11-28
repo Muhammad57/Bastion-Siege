@@ -4,20 +4,24 @@
 #include "Button.hpp"
 #include "Assets.hpp"
 #include "Player.hpp"
-#include "Level.hpp"
 
-enum HudAction { HUD_NONE, HUD_ARCHER, HUD_MENU };
+class Tower;
+
+enum HudAction { HUD_NONE, HUD_ARCHER, HUD_CANNON, HUD_FROST, HUD_MENU, HUD_UPGRADE_ONE, HUD_UPGRADE_TWO, HUD_REPAIR, HUD_SELL };
 
 class Hud {
 private:
-    Button archer;
+    Button shop[3];
     Button menu;
+    Button towerActions[4];
 
 public:
     Hud();
-    HudAction handleClick(sf::Vector2f point) const;
+    HudAction handleClick(sf::Vector2f point, bool towerSelected) const;
+    std::string describeTower(const Tower& tower) const;
     void draw(sf::RenderWindow& window, const Assets& assets, const Player& player,
-              const Level& level, int towerCount, bool archerSelected,
-              const std::string& message) const;
+              int towerCount, TowerType selectedType,
+              const std::string& status, const std::string& countdown,
+              const std::string& inspection, const std::string& message, const Tower* inspected) const;
 };
 #endif

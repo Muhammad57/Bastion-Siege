@@ -19,6 +19,8 @@ private:
     Player player;
     Level* level = nullptr;
     int selectedLevel = 1;
+    PlayMode playMode = CAMPAIGN;
+    bool stonePassUnlocked = false;
     GameState* currentState; // OWNED by Game: created with new, deleted by Game
     StateId pendingState;    // screen requested for the end of this frame
 
@@ -46,7 +48,10 @@ public:
     Assets& getAssets();
     Player& getPlayer();
     Level& getLevel();
-    void selectLevel(int number);
+    bool canSelectLevel(int number, PlayMode mode) const;
+    void selectLevel(int number, PlayMode mode = CAMPAIGN);
+    PlayMode getPlayMode() const;
+    void completeLevel(int number);
 };
 
 #endif

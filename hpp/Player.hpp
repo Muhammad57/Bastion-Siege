@@ -10,8 +10,10 @@ private:
 
 public:
     Player();
-    void startLevel();
+    void startLevel(int startingGold = STARTING_GOLD);
     bool spendGold(int amount);
+    void rewardGold(int amount);
+    void loseLife();
     int getGold() const;
     int getLives() const;
 };
