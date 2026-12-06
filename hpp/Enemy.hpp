@@ -1,11 +1,13 @@
-// Responsibility owner: Muhammad Asif (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #ifndef ENEMY_HPP
 #define ENEMY_HPP
 #include "Entity.hpp"
 #include "Path.hpp"
+#include "Assets.hpp"
 
 class TowerManager;
 
+// Follows a borrowed path and handles the damage and timing shared by enemies.
 class Enemy : public Entity {
 private:
     const Path& path; // Borrowed from Level; never deleted by Enemy.
@@ -26,9 +28,15 @@ private:
     float rallyInterval = 0.f;
     float rallyTimer = 7.f;
     float boostTime = 0.f;
-    static int aliveCount;
+    ArtId visualArt = ART_COUNT;
+    float visualHeight = 0.f;
+    float poseTime = 0.f;
+    bool castingPose = false;
 
 protected:
+    void setVisual(ArtId art, float height);
+    void startCastPose();
+    void drawPose(sf::RenderWindow& window, const Assets& assets) const;
     void configureBoss(float resistance, float range, float interval);
     const Path& getPath() const;
     void placeSummonOnRoad(Enemy& summon) const;
@@ -40,8 +48,10 @@ public:
     void update(float dt) override;
     bool hasArrived() const;
     bool isBoss() const;
-    void rallyNearby(float dt, Enemy* const enemies[], int count);
-    float getSpeed() const;
+    bool rallyNearby(float dt, Enemy* const enemies[], int count);
+    ArtId getVisualArt() const;
+    float getVisualHeight() const;
+    int getPoseFrame() const;
     int getHealth() const;
     int getMaxHealth() const;
     int getReward() const;
@@ -49,8 +59,7 @@ public:
     virtual void takeDamage(int amount, TowerType source = TOWER_ARCHER);
     virtual Enemy* trySummon(float dt, bool roomAvailable);
     void refreshFrostSlow(float fraction = FROST_SLOW_FRACTION, float seconds = FROST_SLOW_SECONDS);
-    void attackTowers(float dt, TowerManager& towers);
-    static int getAliveCount();
+    bool attackTowers(float dt, TowerManager& towers);
     Enemy(const Enemy&) = delete;
     Enemy& operator=(const Enemy&) = delete;
 };

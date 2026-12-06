@@ -1,4 +1,4 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #ifndef HUD_HPP
 #define HUD_HPP
 #include "Button.hpp"
@@ -7,8 +7,9 @@
 
 class Tower;
 
-enum HudAction { HUD_NONE, HUD_ARCHER, HUD_CANNON, HUD_FROST, HUD_MENU, HUD_UPGRADE_ONE, HUD_UPGRADE_TWO, HUD_REPAIR, HUD_SELL };
+enum HudAction { HUD_NONE, HUD_ARCHER, HUD_CANNON, HUD_FROST, HUD_MENU, HUD_UPGRADE_ONE, HUD_UPGRADE_TWO, HUD_REPAIR, HUD_SELL, HUD_OPEN_UPGRADES, HUD_TARGET };
 
+// Connects clicks on the game HUD to player actions and describes the selected tower.
 class Hud {
 private:
     Button shop[3];

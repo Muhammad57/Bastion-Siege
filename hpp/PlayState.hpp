@@ -1,4 +1,4 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #ifndef PLAYSTATE_HPP
 #define PLAYSTATE_HPP
 #include "GameState.hpp"
@@ -9,6 +9,7 @@
 
 class Level;
 
+// Runs a level attempt and owns its enemies, projectiles, tower manager and HUD.
 class PlayState : public GameState {
 private:
     Level& level;
@@ -18,12 +19,13 @@ private:
     Tower* selectedTower;
     static constexpr int MAX_ENEMIES = 16;
     static constexpr int MAX_ARROWS = 32;
-    static constexpr int WAVE_COUNT = 2; // Regression demo.
     static constexpr int CAMPAIGN_WAVES = 4;
     enum AttemptResult { IN_PROGRESS, WON, LOST };
-    const bool campaign;
-    bool building = false;
+    bool building = true;
     bool paused = false;
+    bool pauseOptions = false;
+    bool faster = false;
+    int upgradePath = 0;
     bool bossKilled = false;
     AttemptResult result = IN_PROGRESS;
     int retriesLeft = 3;
@@ -40,18 +42,30 @@ private:
     Projectile arrows[MAX_ARROWS]{};
     int enemyCount = 0;
     int arrowCount = 0;
+    static constexpr int MAX_VISUALS = 48;
+    // Pictures outlive the hit or enemy without borrowing a gameplay pointer.
+    Vec2 visualPosition[MAX_VISUALS]{};
+    ArtId visualActor[MAX_VISUALS]{};
+    CombatEffect visualEffect[MAX_VISUALS]{};
+    float visualLife[MAX_VISUALS]{};
+    float visualDuration[MAX_VISUALS]{};
+    float visualSize[MAX_VISUALS]{};
+    int visualCount = 0;
     int wave = 1;
     int spawned = 0;
-    float spawnTimer = 8.f;
-    std::string windowTitle;
-    bool enemyTrial = false;
-    int getWaveCount() const;
+    float spawnTimer = 0.f;
     int getWaveSize() const;
     Enemy* createCampaignEnemy() const;
+    void setPaused(bool value);
     void startWave();
     void restartWave();
     void finishAttempt(AttemptResult outcome, const char* reason);
+    void updateCombat(float dt);
     void updateWave(float dt);
+    void handleKey(sf::Keyboard::Key key);
+    void handleClick(sf::Vector2i pixel);
+    bool handleOverlayClick(sf::Vector2f point);
+    void confirmUpgrade();
     void updateSummons(float dt);
     void updateArrows(float dt);
     void fireTowers(float dt);
@@ -60,9 +74,14 @@ private:
     void removeProjectile(int index);
     void removeEnemy(int index);
     void clearCombat();
+    void addVisual(Vec2 position, CombatEffect effect, float duration, float size,
+                   ArtId fallenActor = ART_COUNT);
+    void updateVisuals(float dt);
+    bool showsFinalFall() const;
     void drawCombat(sf::RenderWindow& window, const Assets& assets) const;
+    void drawBattlefield(sf::RenderWindow& window, const Assets& assets) const;
+    void drawBattleHud(sf::RenderWindow& window, const Assets& assets) const;
     TowerType selectedType = TOWER_NONE;
-    bool debugGeometry = false;
     std::string message;
 
 public:

@@ -1,8 +1,9 @@
-// Responsibility owner: Wasay Ali (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #ifndef SHADOWCOMMANDER_HPP
 #define SHADOWCOMMANDER_HPP
 #include "Enemy.hpp"
 
+// The Stone Pass boss, which rallies nearby enemies and resists physical damage.
 class ShadowCommander : public Enemy {
 public:
     explicit ShadowCommander(const Path& route);

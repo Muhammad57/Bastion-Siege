@@ -1,25 +1,22 @@
-// Responsibility owner: Muhammad Asif (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #include "Enemy.hpp"
 #include "TowerManager.hpp"
-
-int Enemy::aliveCount = 0;
 
 Enemy::Enemy(const Path& route, float movementSpeed, int startingHealth, int goldReward,
              int attackDamage, float attackSeconds)
     : Entity(route.getPoint(0)), path(route), nextPoint(1), speed(movementSpeed),
       health(startingHealth), maxHealth(startingHealth), reward(goldReward),
       towerDamage(attackDamage), attackInterval(attackSeconds), arrived(route.getCount() < 2) {
-    ++aliveCount;
 }
 
-Enemy::~Enemy() {
-    aliveCount--;
-}
+Enemy::~Enemy() = default;
 
+// Spend the frame movement across as many waypoints as it reaches.
 void Enemy::update(float dt) {
     if (arrived || dt <= 0) {
         return;
     }
+    poseTime -= dt;
     // Account for effects that expire during this frame.
     const float boostedSeconds = boostTime < dt ? boostTime : dt;
     boostTime -= boostedSeconds;
@@ -53,6 +50,38 @@ bool Enemy::hasArrived() const {
     return arrived;
 }
 
+void Enemy::setVisual(ArtId art, float height) {
+    visualArt = art;
+    visualHeight = height;
+}
+
+ArtId Enemy::getVisualArt() const {
+    return visualArt;
+}
+
+float Enemy::getVisualHeight() const {
+    return visualHeight;
+}
+
+int Enemy::getPoseFrame() const {
+    if (poseTime > 0.f) {
+        if (castingPose) {
+            return 7;
+        }
+        return poseTime > 0.13f ? 3 : 4;
+    }
+    return int(progress / 12.f) % 3;
+}
+
+void Enemy::drawPose(sf::RenderWindow& window, const Assets& assets) const {
+    assets.pose(window, visualArt, getPoseFrame(), {position.getX(), position.getY()}, visualHeight);
+}
+
+void Enemy::startCastPose() {
+    castingPose = true;
+    poseTime = 0.42f;
+}
+
 void Enemy::configureBoss(float resistance, float range, float interval) {
     physicalResistance = resistance;
     rallyRange = range;
@@ -63,15 +92,17 @@ bool Enemy::isBoss() const {
     return rallyRange > 0.f;
 }
 
-void Enemy::rallyNearby(float dt, Enemy* const enemies[], int count) {
+// A boss periodically speeds up nearby allies measured along the road.
+bool Enemy::rallyNearby(float dt, Enemy* const enemies[], int count) {
     if (!isBoss()) {
-        return;
+        return false;
     }
     rallyTimer -= dt;
     if (rallyTimer > 0.f) {
-        return;
+        return false;
     }
     rallyTimer = rallyInterval;
+    startCastPose();
     for (int i = 0; i < count; ++i) {
         Enemy& ally = *enemies[i];
         float distance = ally.progress - progress;
@@ -79,10 +110,7 @@ void Enemy::rallyNearby(float dt, Enemy* const enemies[], int count) {
             ally.boostTime = 3.f;
         }
     }
-}
-
-float Enemy::getSpeed() const {
-    return speed;
+    return true;
 }
 
 int Enemy::getHealth() const {
@@ -137,15 +165,16 @@ void Enemy::refreshFrostSlow(float fraction, float seconds) {
     }
 }
 
-void Enemy::attackTowers(float dt, TowerManager& towers) {
+// Pick a tower in reach when this enemy is able to attack.
+bool Enemy::attackTowers(float dt, TowerManager& towers) {
     if (towerDamage == 0 || health == 0 || arrived) {
-        return;
+        return false;
     }
     if (attackTimer > 0.f) {
         attackTimer -= dt;
     }
     if (attackTimer > 0.f) {
-        return;
+        return false;
     }
     // The candidate model used 62 units on a half-size map.
     float nearestDistance = 124.f;
@@ -160,10 +189,12 @@ void Enemy::attackTowers(float dt, TowerManager& towers) {
     }
     if (nearest != nullptr) {
         nearest->takeDamage(towerDamage);
+        if (!castingPose || poseTime <= 0.f) {
+            castingPose = false;
+            poseTime = 0.26f;
+        }
         attackTimer = attackInterval;
+        return true;
     }
-}
-
-int Enemy::getAliveCount() {
-    return aliveCount;
+    return false;
 }

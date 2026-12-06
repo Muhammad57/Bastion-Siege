@@ -1,8 +1,9 @@
-// Responsibility owner: Wasay Ali (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #ifndef SHIELDBEARER_HPP
 #define SHIELDBEARER_HPP
 #include "Enemy.hpp"
 
+// An enemy that reduces incoming physical damage.
 class ShieldBearer : public Enemy {
 public:
     explicit ShieldBearer(const Path& route);

@@ -1,11 +1,11 @@
-// Responsibility owner: Wasay Ali (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #ifndef SUMMONER_HPP
 #define SUMMONER_HPP
 #include "Enemy.hpp"
 
+// Creates a limited number of Goblins and hands ownership to the active level attempt.
 class Summoner : public Enemy {
 private:
-    // Temporary enemy trial values.
     static constexpr int MAX_SUMMONS = 2;
     static constexpr float SUMMON_INTERVAL = 9.f;
     float summonTimer = 7.f;

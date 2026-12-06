@@ -1,4 +1,4 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #ifndef ENTITY_HPP
 #define ENTITY_HPP
 #include <SFML/Graphics.hpp>
@@ -6,8 +6,10 @@
 
 class Assets;
 
+// Defines the position, update and drawing interface for moving units.
 class Entity {
 protected:
+    Entity();
     Vec2 position;
 
 public:

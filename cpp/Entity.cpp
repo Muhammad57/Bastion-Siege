@@ -1,5 +1,8 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #include "Entity.hpp"
+
+Entity::Entity() : position() {
+}
 
 Entity::Entity(Vec2 startPosition) : position(startPosition) {
 }

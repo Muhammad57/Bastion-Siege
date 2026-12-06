@@ -1,16 +1,18 @@
-// Responsibility owner: Wasay Ali (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #include "Summoner.hpp"
 #include "Assets.hpp"
 #include "Goblin.hpp"
 
-// Temporary enemy trial balance: speed is in reference-view pixels per second.
+// Speed is converted from reference-view pixels per second.
 Summoner::Summoner(const Path& route) : Enemy(route, 40.f / MAP_SCALE, 140, 25, 4, 1.8f) {
+    setVisual(ART_SUMMONER, 69.f);
 }
 
 void Summoner::draw(sf::RenderWindow& window, const Assets& assets) const {
-    assets.unit(window, ART_SUMMONER, {position.x, position.y}, 69.f);
+    drawPose(window, assets);
 }
 
+// Respect the cooldown, the per-enemy limit and the available space before allocating a Goblin.
 Enemy* Summoner::trySummon(float dt, bool roomAvailable) {
     if (getHealth() == 0 || hasArrived() || summons == MAX_SUMMONS) {
         return nullptr;
@@ -24,6 +26,7 @@ Enemy* Summoner::trySummon(float dt, bool roomAvailable) {
     Goblin* minion = new Goblin(getPath(), 0);
     placeSummonOnRoad(*minion);
     ++summons;
+    startCastPose();
     summonTimer = SUMMON_INTERVAL;
     return minion; // PlayState takes ownership.
 }

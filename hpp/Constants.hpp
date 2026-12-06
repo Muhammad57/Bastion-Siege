@@ -1,4 +1,4 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #ifndef CONSTANTS_HPP
 #define CONSTANTS_HPP
 
@@ -22,8 +22,6 @@ enum TowerType { TOWER_ARCHER, TOWER_CANNON, TOWER_FROST, TOWER_NONE };
 constexpr float CANNON_SPLASH_RANGE = 55.f / MAP_SCALE;
 constexpr float FROST_SLOW_FRACTION = 0.40f;
 constexpr float FROST_SLOW_SECONDS = 2.f;
-
-enum PlayMode { CAMPAIGN, TWO_WAVE_DEMO, ENEMY_TRIAL };
 
 enum StateId {
     STATE_NONE,

@@ -1,20 +1,26 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Muhammad Al Kindi
 #include "ScreenGui.hpp"
 #include "Hud.hpp"
 #include "TowerFactory.hpp"
 
-Hud::Hud() : shop{{12, 660, 148, 51, "Archer"},
-                  {168, 660, 148, 51, "Cannon"},
-                  {324, 660, 148, 51, "Frost"}},
-             menu(1218, 8, 52, 48, "Menu"),
-             towerActions{{482, 660, 198, 51, "Branch 1"},
-                          {686, 660, 198, 51, "Branch 2"},
-                          {890, 660, 181, 51, "Repair"},
-                          {1077, 660, 191, 51, "Sell"}} {
+Hud::Hud() : shop{{12, 660, 148, 51},
+                  {168, 660, 148, 51},
+                  {324, 660, 148, 51}},
+             menu(1218, 8, 52, 48),
+             towerActions{{482, 660, 198, 51},
+                          {686, 660, 198, 51},
+                          {890, 660, 181, 51},
+                          {1077, 660, 191, 51}} {
 }
 
 HudAction Hud::handleClick(sf::Vector2f point, bool towerSelected) const {
     if (towerSelected) {
+        if (upgradePathsButton().contains(point)) {
+            return HUD_OPEN_UPGRADES;
+        }
+        if (targetButton().contains(point)) {
+            return HUD_TARGET;
+        }
         const HudAction actions[] = {HUD_UPGRADE_ONE, HUD_UPGRADE_TWO, HUD_REPAIR, HUD_SELL};
         for (int i = 0; i < 4; ++i) {
             if (towerActions[i].contains(point)) {
