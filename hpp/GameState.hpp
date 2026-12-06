@@ -1,4 +1,4 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Wasay Ali
 #ifndef GAMESTATE_HPP
 #define GAMESTATE_HPP
 

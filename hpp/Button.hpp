@@ -1,19 +1,17 @@
-// Responsibility owner: Wasay Ali (assignment, not authorship).
+// Owner: Wasay Ali
 #ifndef BUTTON_HPP
 #define BUTTON_HPP
 #include <SFML/Graphics.hpp>
-#include <string>
-class Assets;
 
+// Stores a screen region and checks whether the pointer is inside it.
 class Button {
 private:
     sf::FloatRect bounds;
-    std::string label;
 
 public:
-    Button(float x, float y, float width, float height, const std::string& caption);
+    Button();
+    Button(float x, float y, float width, float height);
     bool contains(sf::Vector2f point) const;
-    void draw(sf::RenderWindow& window, const Assets& assets, bool enabled = true) const;
     const sf::FloatRect& getBounds() const;
 };
 #endif

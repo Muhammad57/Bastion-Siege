@@ -1,4 +1,4 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Wasay Ali
 #include "GameState.hpp"
 
 GameState::GameState(Game& owner) : game(owner) {

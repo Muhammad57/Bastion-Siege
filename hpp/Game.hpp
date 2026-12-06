@@ -1,4 +1,4 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Wasay Ali
 #ifndef GAME_HPP
 #define GAME_HPP
 
@@ -7,6 +7,8 @@
 #include "GameState.hpp"
 #include "Assets.hpp"
 #include "Player.hpp"
+#include "Audio.hpp"
+enum OptionAction : int;
 class Level;
 
 // Game owns the window and runs the main loop.
@@ -16,16 +18,21 @@ class Game {
 private:
     sf::RenderWindow window;
     Assets assets;
+    Audio audio;
     Player player;
+    int highScores[2][Player::MAX_HIGH_SCORES]{};
     Level* level = nullptr;
     int selectedLevel = 1;
-    PlayMode playMode = CAMPAIGN;
     bool stonePassUnlocked = false;
+    bool fullscreen = false;
+    bool healthBars = true;
+    bool pendingWindowMode = false;
     GameState* currentState; // OWNED by Game: created with new, deleted by Game
     StateId pendingState;    // screen requested for the end of this frame
 
     void handleEvents();
     void update(float dt);
+    void applyWindowMode();
     void draw();
     void applyPendingState();
     GameState* createState(StateId id); // returns a new screen, or nullptr
@@ -45,13 +52,21 @@ public:
     void requestState(StateId id);
 
     sf::RenderWindow& getWindow();
-    Assets& getAssets();
+    sf::View uiView() const;
+    bool isFullscreen() const;
+    bool showsHealthBars() const;
+    void toggleFullscreen();
+    void toggleHealthBars();
+    const Assets& getAssets() const;
+    Audio& getAudio();
+    void applyOption(OptionAction action);
     Player& getPlayer();
     Level& getLevel();
-    bool canSelectLevel(int number, PlayMode mode) const;
-    void selectLevel(int number, PlayMode mode = CAMPAIGN);
-    PlayMode getPlayMode() const;
+    bool canSelectLevel(int number) const;
+    void selectLevel(int number);
     void completeLevel(int number);
+    const int* getHighScores(int levelNumber) const;
+    void recordHighScore(int levelNumber, int score);
 };
 
 #endif

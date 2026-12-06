@@ -1,7 +1,10 @@
-// Responsibility owner: Muhammad Asif (assignment, not authorship).
+// Owner: Wasay Ali
 #include "BuildSpot.hpp"
 
-BuildSpot::BuildSpot() : position(), tower(nullptr) {
+BuildSpot::BuildSpot() : BuildSpot(Vec2()) {
+}
+
+BuildSpot::BuildSpot(const Vec2& center) : position(center), tower(nullptr) {
 }
 
 void BuildSpot::setPosition(Vec2 value) {

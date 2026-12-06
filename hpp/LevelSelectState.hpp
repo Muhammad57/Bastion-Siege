@@ -1,15 +1,14 @@
-// Responsibility owner: Wasay Ali (assignment, not authorship).
+// Owner: Wasay Ali
 #ifndef LEVELSELECTSTATE_HPP
 #define LEVELSELECTSTATE_HPP
 #include "GameState.hpp"
-#include "Constants.hpp"
 #include "Button.hpp"
 
+// Lets the player choose an unlocked map and return to the menu.
 class LevelSelectState : public GameState {
 private:
     Button* buttons[3];
     int buttonCount;
-    PlayMode mode = CAMPAIGN;
 
 public:
     explicit LevelSelectState(Game& owner);

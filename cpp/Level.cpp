@@ -1,11 +1,14 @@
-// Responsibility owner: Wasay Ali (assignment, not authorship).
+// Owner: Wasay Ali
 #include "Level.hpp"
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <fstream>
 
-Level::Level(int levelNumber)
-    : number(1), path(), spots(new BuildSpot[MAX_BUILD_SPOTS]), spotCount(0), loaded(false) {
+Level::Level() : Level(1) {
+}
+
+Level::Level(int levelNumber) : number(1), path(), spots(new BuildSpot[MAX_BUILD_SPOTS]), spotCount(0), loaded(false) {
     if (levelNumber == 2) {
         number = 2;
     }
@@ -16,8 +19,7 @@ Level::~Level() {
     delete[] spots;
 }
 
-Level::Level(const Level& other)
-    : number(1), path(), spots(new BuildSpot[MAX_BUILD_SPOTS]), spotCount(0), loaded(false) {
+Level::Level(const Level& other) : number(1), path(), spots(new BuildSpot[MAX_BUILD_SPOTS]), spotCount(0), loaded(false) {
     *this = other;
 }
 
@@ -42,27 +44,28 @@ Level& Level::operator=(const Level& other) {
     return *this;
 }
 
+// Check both counts and every coordinate before the map can be played.
 bool Level::configure() {
     std::ifstream data(number == 1 ? "assets/green-valley.txt" : "assets/stone-pass.txt");
     int points = 0;
     int pads = 0;
-    if (!(data >> points >> pads) || points < 2 || points > MAX_PATH_POINTS ||
-        pads != (number == 1 ? 8 : 10) || pads > MAX_BUILD_SPOTS) {
+    if (!(data >> points >> pads) || points < 2 || points > MAX_PATH_POINTS || pads != (number == 1 ? 8 : 10) || pads > MAX_BUILD_SPOTS) {
         return false;
     }
     for (int i = 0; i < points + pads; ++i) {
-        Vec2 point;
-        if (!(data >> point.x >> point.y) || !std::isfinite(point.x) ||
-            !std::isfinite(point.y) || point.x < 0 || point.x >= MAP_WIDTH ||
-            point.y < 0 || point.y >= MAP_HEIGHT) {
+        float x, y;
+        if (!(data >> x >> y) || !std::isfinite(x) || !std::isfinite(y) || x < 0 || x >= MAP_WIDTH || y < 0 || y >= MAP_HEIGHT) {
             return false;
         }
-        if (i < points) {
+        const Vec2 point(x, y);
+        if (i == 0) {
+            path = Path(point);
+        } else if (i < points) {
             if (!path.addPoint(point)) {
                 return false;
             }
         } else {
-            spots[i - points].setPosition(point);
+            spots[i - points] = BuildSpot(point);
         }
     }
     spotCount = pads;
@@ -82,13 +85,24 @@ int Level::getSpotCount() const {
 }
 
 BuildSpot& Level::getSpot(int index) {
+    assert(index >= 0 && index < spotCount);
     return spots[index];
+}
+
+BuildSpot* Level::getSpot(const Vec2& worldPoint) {
+    for (int i = 0; i < spotCount; ++i) {
+        if (spots[i].getPosition().distance(worldPoint) <= 34.f) {
+            return &spots[i];
+        }
+    }
+    return nullptr;
 }
 
 bool Level::isLoaded() const {
     return loaded;
 }
 
+// Fit the map without stretching it. Clicks use the same view to find world coordinates.
 sf::View Level::mapView(const sf::RenderWindow& window) const {
     sf::View view(sf::FloatRect({0.f, 0.f}, {float(MAP_WIDTH), float(MAP_HEIGHT)}));
     const sf::Vector2u size = window.getSize();
@@ -100,23 +114,4 @@ sf::View Level::mapView(const sf::RenderWindow& window) const {
     const float height = MAP_HEIGHT * scale / size.y;
     view.setViewport(sf::FloatRect({(1.f - width) / 2.f, (1.f - height) / 2.f}, {width, height}));
     return view;
-}
-
-void Level::drawDebug(sf::RenderWindow& window) const {
-    sf::VertexArray trace(sf::PrimitiveType::LineStrip, path.getCount());
-    for (int i = 0; i < path.getCount(); ++i) {
-        Vec2 point = path.getPoint(i);
-        trace[i] = {{point.x, point.y}, sf::Color::Red};
-    }
-    window.draw(trace);
-    for (int i = 0; i < spotCount; ++i) {
-        Vec2 point = spots[i].getPosition();
-        sf::CircleShape marker(18.f);
-        marker.setOrigin({18.f, 18.f});
-        marker.setPosition({point.x, point.y});
-        marker.setFillColor(sf::Color::Transparent);
-        marker.setOutlineColor(sf::Color::Cyan);
-        marker.setOutlineThickness(3.f);
-        window.draw(marker);
-    }
 }

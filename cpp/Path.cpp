@@ -1,13 +1,18 @@
-// Responsibility owner: Muhammad Asif (assignment, not authorship).
+// Owner: Wasay Ali
 #include "Path.hpp"
 
 Path::Path() : points(new Vec2[MAX_PATH_POINTS]), count(0) {
+}
+
+Path::Path(Vec2 firstPoint) : points(new Vec2[MAX_PATH_POINTS]), count(1) {
+    points[0] = firstPoint;
 }
 
 Path::~Path() {
     delete[] points;
 }
 
+// Copy the waypoint values into a separately owned array.
 Path::Path(const Path& other) : points(new Vec2[MAX_PATH_POINTS]), count(other.count) {
     for (int i = 0; i < count; i++) {
         points[i] = other.points[i];

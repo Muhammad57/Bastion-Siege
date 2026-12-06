@@ -1,8 +1,19 @@
-// Responsibility owner: Muhammad Asif (assignment, not authorship).
+// Owner: Wasay Ali
 #include "Vec2.hpp"
 #include <cmath>
 
+Vec2::Vec2() : Vec2(0.f, 0.f) {
+}
+
 Vec2::Vec2(float xValue, float yValue) : x(xValue), y(yValue) {
+}
+
+float Vec2::getX() const {
+    return x;
+}
+
+float Vec2::getY() const {
+    return y;
 }
 
 Vec2 Vec2::operator+(const Vec2& other) const {
