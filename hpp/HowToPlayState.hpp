@@ -1,12 +1,12 @@
-// Responsibility owner: Wasay Ali (assignment, not authorship).
+// Owner: Muhammad Asif
 #ifndef HOWTOPLAYSTATE_HPP
 #define HOWTOPLAYSTATE_HPP
 #include "GameState.hpp"
-#include "Button.hpp"
 
+// Handles navigation between the four tutorial tabs.
 class HowToPlayState : public GameState {
 private:
-    Button back;
+    int tab = 0;
 
 public:
     explicit HowToPlayState(Game& owner);

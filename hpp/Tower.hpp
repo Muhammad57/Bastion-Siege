@@ -1,4 +1,4 @@
-// Responsibility owner: Muhammad Asif (assignment, not authorship).
+// Owner: Muhammad Asif
 #ifndef TOWER_HPP
 #define TOWER_HPP
 #include <SFML/Graphics.hpp>
@@ -10,9 +10,11 @@ class Enemy;
 
 enum TargetMode { TARGET_FIRST, TARGET_LAST, TARGET_STRONGEST, TARGET_WEAKEST };
 
+// Provides the common tower health, targeting, firing timer and upgrade logic.
 class Tower {
 protected:
     Vec2 position;
+    void drawPose(sf::RenderWindow& window, const Assets& assets) const;
 
 private:
     float range;
@@ -20,7 +22,7 @@ private:
     int health;
     float fireInterval;
     float cooldown = 0.f;
-    static int aliveCount;
+    float poseTime = 0.f;
     TowerType type;
     int maxHealth;
     int investedGold = 0;
@@ -62,11 +64,13 @@ public:
     const char* getUpgradeName(int choice) const;
     int getUpgradeCost(int choice) const;
     void upgrade(int choice);
+    bool previewUpgrade(int choice, int& nextDamage, float& nextInterval,
+                        float& nextSplash, float& nextSlow, float& nextSlowSeconds) const;
     void updateCooldown(float dt);
     bool canFire() const;
+    int getPoseFrame() const;
     void resetCooldown();
     void readyForWave();
-    static int getAliveCount();
     virtual void draw(sf::RenderWindow& window, const Assets& assets) const = 0;
     Tower(const Tower&) = delete;
     Tower& operator=(const Tower&) = delete;

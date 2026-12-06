@@ -1,9 +1,12 @@
-// Responsibility owner: Muhammad Al Kindi (assignment, not authorship).
+// Owner: Muhammad Asif
 #include "Projectile.hpp"
 #include "Assets.hpp"
 #include "Constants.hpp"
 #include "Enemy.hpp"
 #include <cmath>
+
+Projectile::Projectile() : position() {
+}
 
 Projectile::Projectile(Vec2 start, Enemy& enemy, int hitDamage, TowerType towerType)
     : position(start), target(&enemy), damage(hitDamage), type(towerType) {
@@ -25,6 +28,7 @@ Vec2 Projectile::aimPoint() const {
     return target->getPosition() + Vec2(0.f, -25.f);
 }
 
+// Use distance to avoid overshooting, then apply damage once when the projectile reaches its target.
 bool Projectile::update(float dt, Enemy* const enemies[], int enemyCount) {
     if (impactTime > 0.f) {
         impactTime -= dt;
@@ -44,6 +48,8 @@ bool Projectile::update(float dt, Enemy* const enemies[], int enemyCount) {
     const float step = referenceSpeed / MAP_SCALE * dt;
     if (distance <= step) {
         if (type == TOWER_ARCHER) {
+            position = aimPoint();
+            arrowHit = true;
             target->takeDamage(damage, type);
             return true;
         }
@@ -75,8 +81,20 @@ bool Projectile::update(float dt, Enemy* const enemies[], int enemyCount) {
     return false;
 }
 
+TowerType Projectile::getType() const {
+    return type;
+}
+
 bool Projectile::isShowingImpact() const {
     return impactTime > 0.f;
+}
+
+bool Projectile::didArrowHit() const {
+    return arrowHit;
+}
+
+Vec2 Projectile::getVisualPosition() const {
+    return position;
 }
 
 bool Projectile::targets(const Enemy* enemy) const {
@@ -85,9 +103,10 @@ bool Projectile::targets(const Enemy* enemy) const {
 
 void Projectile::draw(sf::RenderWindow& window, const Assets& assets) const {
     if (isShowingImpact()) {
-        const ArtId art = type == TOWER_CANNON ? ART_CANNON_IMPACT : ART_FROST_IMPACT;
-        const float height = type == TOWER_CANNON ? 70.f : 46.f;
-        assets.unit(window, art, {position.x, position.y + height / 2.f}, height);
+        const bool cannon = type == TOWER_CANNON;
+        assets.effect(window, cannon ? EFFECT_EXPLOSION : EFFECT_FROST,
+                      1.f - impactTime / 0.20f, {position.getX(), position.getY()},
+                      cannon ? 70.f : 46.f);
         return;
     }
     if (target == nullptr) {
@@ -102,6 +121,6 @@ void Projectile::draw(sf::RenderWindow& window, const Assets& assets) const {
     } else if (type == TOWER_FROST) {
         art = ART_FROST_BOLT;
     }
-    assets.rotatingPicture(window, art, {position.x, position.y}, width,
-                           sf::radians(std::atan2(direction.y, direction.x)));
+    assets.rotatingPicture(window, art, {position.getX(), position.getY()}, width,
+                           sf::radians(std::atan2(direction.getY(), direction.getX())));
 }

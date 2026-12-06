@@ -1,4 +1,4 @@
-// Responsibility owner: Muhammad Asif (assignment, not authorship).
+// Owner: Muhammad Asif
 #include "TowerFactory.hpp"
 #include "ArcherTower.hpp"
 #include "CannonTower.hpp"

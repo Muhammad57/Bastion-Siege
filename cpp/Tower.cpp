@@ -1,8 +1,8 @@
-// Responsibility owner: Muhammad Asif (assignment, not authorship).
+// Owner: Muhammad Asif
 #include "Tower.hpp"
+#include "Assets.hpp"
 #include "Enemy.hpp"
 #include <algorithm>
-int Tower::aliveCount = 0;
 
 Tower::Tower(Vec2 location, float attackRange, int baseDamage, int maxHealth, float interval,
              TowerType towerType)
@@ -14,12 +14,9 @@ Tower::Tower(Vec2 location, float attackRange, int baseDamage, int maxHealth, fl
         slowFraction = FROST_SLOW_FRACTION;
         slowSeconds = FROST_SLOW_SECONDS;
     }
-    aliveCount++;
 }
 
-Tower::~Tower() {
-    aliveCount--;
-}
+Tower::~Tower() = default;
 
 TowerType Tower::getType() const {
     return type;
@@ -163,57 +160,86 @@ int Tower::getUpgradeCost(int choice) const {
 
 void Tower::upgrade(int choice) {
     const int cost = getUpgradeCost(choice);
-    if (cost < 0) {
+    if (cost < 0 || !previewUpgrade(choice, damage, fireInterval, splashRange, slowFraction, slowSeconds)) {
         return;
     }
     investedGold += cost;
     branch = choice;
     ++tier;
-    const int levelIndex = tier - 2;
+}
 
+// Calculate the next tier using the same values for the preview and purchase.
+bool Tower::previewUpgrade(int choice, int& nextDamage, float& nextInterval,
+                           float& nextSplash, float& nextSlow, float& nextSlowSeconds) const {
+    if (getUpgradeCost(choice) < 0) {
+        return false;
+    }
+    nextDamage = damage;
+    nextInterval = fireInterval;
+    nextSplash = splashRange;
+    nextSlow = slowFraction;
+    nextSlowSeconds = slowSeconds;
+    const int levelIndex = tier - 1;
     // The two values in each array are the provisional tier 2 and tier 3 stats.
-    if (type == TOWER_ARCHER && branch == 1) {
+    if (type == TOWER_ARCHER && choice == 1) {
         const float intervals[] = {0.45f, 0.32f};
-        fireInterval = intervals[levelIndex];
+        nextInterval = intervals[levelIndex];
     } else if (type == TOWER_ARCHER) {
         const int damageValues[] = {27, 38};
         const float intervals[] = {0.65f, 0.70f};
-        damage = damageValues[levelIndex];
-        fireInterval = intervals[levelIndex];
-    } else if (type == TOWER_CANNON && branch == 1) {
+        nextDamage = damageValues[levelIndex];
+        nextInterval = intervals[levelIndex];
+    } else if (type == TOWER_CANNON && choice == 1) {
         const int damageValues[] = {60, 68};
         const float intervals[] = {1.5f, 1.2f};
         const float radii[] = {65.f, 75.f};
-        damage = damageValues[levelIndex];
-        fireInterval = intervals[levelIndex];
-        splashRange = radii[levelIndex] / MAP_SCALE;
+        nextDamage = damageValues[levelIndex];
+        nextInterval = intervals[levelIndex];
+        nextSplash = radii[levelIndex] / MAP_SCALE;
     } else if (type == TOWER_CANNON) {
         const int damageValues[] = {80, 115};
         const float intervals[] = {2.0f, 2.2f};
         const float radii[] = {55.f, 60.f};
-        damage = damageValues[levelIndex];
-        fireInterval = intervals[levelIndex];
-        splashRange = radii[levelIndex] / MAP_SCALE;
+        nextDamage = damageValues[levelIndex];
+        nextInterval = intervals[levelIndex];
+        nextSplash = radii[levelIndex] / MAP_SCALE;
     } else {
         const int damageValues[] = {10, 12};
-        damage = damageValues[levelIndex];
-        if (branch == 1) {
+        nextDamage = damageValues[levelIndex];
+        if (choice == 1) {
             const float slowStrengths[] = {0.50f, 0.60f};
             const float slowDurations[] = {2.5f, 3.f};
-            slowFraction = slowStrengths[levelIndex];
-            slowSeconds = slowDurations[levelIndex];
+            nextSlow = slowStrengths[levelIndex];
+            nextSlowSeconds = slowDurations[levelIndex];
         } else {
             const float radii[] = {25.f, 45.f};
-            splashRange = radii[levelIndex] / MAP_SCALE;
-            slowFraction = 0.35f;
+            nextSplash = radii[levelIndex] / MAP_SCALE;
+            nextSlow = 0.35f;
         }
     }
+    return true;
 }
 
 void Tower::updateCooldown(float dt) {
+    poseTime -= dt;
     if (cooldown > 0.f) {
         cooldown -= dt * (fireInterval / getEffectiveInterval());
     }
+}
+
+int Tower::getPoseFrame() const {
+    if (poseTime > 0.12f) {
+        return 1;
+    }
+    if (poseTime > 0.f) {
+        return 2;
+    }
+    return 0;
+}
+
+void Tower::drawPose(sf::RenderWindow& window, const Assets& assets) const {
+    const float height = getPoseFrame() == 1 ? 97.f : 94.f;
+    assets.unit(window, Assets::towerArt(type, tier), {position.getX(), position.getY()}, height);
 }
 
 bool Tower::canFire() const {
@@ -222,12 +248,10 @@ bool Tower::canFire() const {
 
 void Tower::resetCooldown() {
     cooldown = fireInterval;
+    poseTime = 0.25f;
 }
 
 void Tower::readyForWave() {
     cooldown = 0.f;
-}
-
-int Tower::getAliveCount() {
-    return aliveCount;
+    poseTime = 0.f;
 }
